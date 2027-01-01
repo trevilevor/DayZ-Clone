@@ -99,7 +99,7 @@ function bag(){const el=$('inv');el.innerHTML=`<b>Bag ${S.inv.length}/${slots()}
 function toggle(){const el=$('inv'),open=el.style.display!='flex';el.style.display=open?'flex':'none';keys={};if(open){document.exitPointerLock?.();bag()}}
 const isGun=()=>['pistol','rifle','smg','ar','shotgun'].includes(S.w);
 function reload(){if(!isGun())return;const n=Math.min((S.w=='rifle'?5:8)-S.mag,S.ammo);if(n>0){S.mag+=n;S.ammo-=n;cd=1.6;say('Reloading')}else say('No spare rounds, or already full')}
-function clear(a,b){for(let i=1;i<40;i++){const x=S.x+(a-S.x)*i/40,z=S.z+(b-S.z)*i/40;if(walls.some(w=>!w[4]&&x>w[0]&&x<w[2]&&z>w[1]&&z<w[3]))return false}return true}
+function clear(a,b){for(let i=1;i<40;i++){const x=S.x+(a-S.x)*i/40,z=S.z+(b-S.z)*i/40;if(walls.some(w=>!w[4]&&!w.fence&&!(w.h<1.3)&&x>w[0]&&x<w[2]&&z>w[1]&&z<w[3]))return false}return true}
 function attack(){if(cd>0||!play)return;const shoot=isGun();if(shoot&&!S.mag)return reload();
  cd=S.w=='rifle'?1.3:.55;gun.position.z=-.4;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
  if(shoot){S.mag--;pitch+=.03;zeds.forEach(e=>{if(Math.hypot(e.g.position.x-S.x,e.g.position.z-S.z)<80)e.alert=20})}
@@ -963,7 +963,7 @@ const rr=ren.render;ren.render=(s,c)=>{for(const p of NET.players.values())if(!p
 let last=performance.now();const rr=ren.render;ren.render=(s,c)=>{const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;if(play&&window.MP&&window.KIT){let n=0;for(const k of KIT){if(loot.includes(k.l))continue;if((k.t+=dt)>=1.5){drop(k.id,k.x,k.z);k.l=loot.at(-1);k.t=0;n++}}if(n&&$('inv').style.display=='flex')bag()}rr(s,c)}}
 </script>
 <script>
-{const PI=Math.PI,build=P=>{const m=merge(P);m.castShadow=m.receiveShadow=true;sc.add(m);return m},W=(x,z,w,d)=>walls.push([x-w/2,z-d/2,x+w/2,z+d/2]);
+{const PI=Math.PI,build=P=>{const m=merge(P);m.castShadow=m.receiveShadow=true;sc.add(m);return m},W=(x,z,w,d,h)=>{const a=[x-w/2,z-d/2,x+w/2,z+d/2];a.h=h;walls.push(a)};
 const b=(c,w,h,d,x,y,z,rx=0,rz=0)=>[rb,c,w,h,d,x,y,z,rx,rz],c=(col,w,h,d,x,y,z,rx=0,rz=0)=>[cy,col,w,h,d,x,y,z,rx,rz];
 /* clear plants from camp and depot */
 const inSite=(x,z)=>x>36&&x<91&&z>-173&&z<-125||x>17&&x<48&&z>-114&&z<-86,zm=new T.Matrix4().makeScale(0,0,0),M4=new T.Matrix4();
@@ -972,15 +972,15 @@ for(let i=trees.length;i--;)if(inSite(...trees[i]))trees.splice(i,1);
 /* army camp: drop the old crude tower and tents */
 ex.forEach((e,i)=>{if(Math.abs(e[0]-45)<3&&Math.abs(e[2]+150)<3)hide(X,i)});sc.children.forEach(m=>{if(m.geometry===roofG&&m.scale.x==.6)m.visible=false});
 const olive=0x55603a,canvas=0x6a7048,wood=0x6b4f33,dark=0x2b2e27,sand=0xa8986b,metal=0x5c6265;
-const tent=(x,z)=>{const P=[];for(const s of[-1,1]){P.push(b(canvas,4.6,1.9,.06,x,.95,z+s*1.7),b(canvas,4.6,.06,1.92,x,2.25,z+s*.85,s*.4),b(wood,.09,1.9,.09,x-2.3,.95,z+s*1.7),b(canvas,.08,1.9,.45,x-2.3,.95,z+s*1.47),b(dark,1.9,.12,.65,x+.6,.42,z+s*1.3),b(0x7a7f62,1.8,.1,.6,x+.6,.52,z+s*1.3),b(0xd8d3bd,.35,.1,.5,x+1.25,.6,z+s*1.3));W(x,z+s*1.7,4.6,.2);W(x+.6,z+s*1.3,1.9,.65)}P.push(b(canvas,.06,1.9,3.4,x+2.3,.95,z),b(olive,.05,.7,2,x+2.3,2.2,z),b(wood,4.8,.08,.08,x,2.62,z),b(0x4a5030,4.4,.03,3.3,x,.04,z));W(x+2.3,z,.2,3.5);build(P)};
+const tent=(x,z)=>{const P=[];for(const s of[-1,1]){P.push(b(canvas,4.6,1.9,.06,x,.95,z+s*1.7),b(canvas,4.6,.06,1.92,x,2.25,z+s*.85,s*.4),b(wood,.09,1.9,.09,x-2.3,.95,z+s*1.7),b(canvas,.08,1.9,.45,x-2.3,.95,z+s*1.47),b(dark,1.9,.12,.65,x+.6,.42,z+s*1.3),b(0x7a7f62,1.8,.1,.6,x+.6,.52,z+s*1.3),b(0xd8d3bd,.35,.1,.5,x+1.25,.6,z+s*1.3));W(x,z+s*1.7,4.6,.2);W(x+.6,z+s*1.3,1.9,.65,.65)}P.push(b(canvas,.06,1.9,3.4,x+2.3,.95,z),b(olive,.05,.7,2,x+2.3,2.2,z),b(wood,4.8,.08,.08,x,2.62,z),b(0x4a5030,4.4,.03,3.3,x,.04,z));W(x+2.3,z,.2,3.5);build(P)};
 [[80,-134],[80,-145],[80,-156],[45,-134]].forEach(t=>tent(...t));
 const tower=(x,z,legs)=>{const P=[];for(const sx of[-2,2])for(const sz of[-2,2]){P.push(b(wood,.26,7.4,.26,x+sx,3.7,z+sz));if(legs)W(x+sx,z+sz,.3,.3)}for(const s of[-2,2])for(const k of[-1,1]){P.push(b(wood,.1,6.1,.1,x,2.5,z-2,0,k*.69),b(wood,.1,6.1,.1,x+s,2.5,z,k*.69))}W(x,z-2,4,.2);W(x-2,z,.2,4);W(x+2,z,.2,4);
 P.push(b(wood,4.7,.22,4.7,x,4.9,z),b(dark,5.4,.14,5.4,x,7.45,z),b(olive,3.6,.14,3.6,x,7.65,z));for(const s of[-2.2,2.2]){P.push(b(wood,4.5,.1,.1,x,6,z+s),b(wood,.1,.1,4.5,x+s,6,z),b(sand,3.6,.4,.3,x,5.25,z+s),b(sand,.3,.4,3.6,x+s,5.25,z))}
 for(let i=0;i<16;i++)P.push(b(metal,.6,.05,.05,x,.3+i*.3,z+2.45));for(const s of[-.32,.32])P.push(b(metal,.06,5.1,.06,x+s,2.55,z+2.45));P.push(c(metal,.55,.4,.55,x-2,6.25,z-2,1.2),c(0xfff2b0,.45,.06,.45,x-2,6.18,z-2.22,1.2));build(P)};
 tower(45,-150);tower(79,-167,1);
-const bags=(x,z,n,alongX)=>{const P=[];for(let r=0;r<3;r++)for(let i=0;i<n-(r%2);i++){const u=(i+(r%2)*.5-(n-1)/2)*.62;P.push([ball,r%2?sand:0x998a60,alongX?.72:.5,.3,alongX?.5:.72,x+(alongX?u:0),.14+r*.24,z+(alongX?0:u)])}build(P);W(x,z,alongX?n*.62:.5,alongX?.5:n*.62)};
+const bags=(x,z,n,alongX)=>{const P=[];for(let r=0;r<3;r++)for(let i=0;i<n-(r%2);i++){const u=(i+(r%2)*.5-(n-1)/2)*.62;P.push([ball,r%2?sand:0x998a60,alongX?.72:.5,.3,alongX?.5:.72,x+(alongX?u:0),.14+r*.24,z+(alongX?0:u)])}build(P);W(x,z,alongX?n*.62:.5,alongX?.5:n*.62,.75)};
 bags(55,-124,6,1);bags(69,-124,6,1);bags(52.3,-122.4,3);bags(71.7,-122.4,3);
-const barrel=(P,x,z,col)=>{P.push(c(col,.72,.95,.72,x,.48,z,PI),c(dark,.75,.06,.75,x,.25,z,PI),c(dark,.75,.06,.75,x,.72,z,PI));W(x,z,.7,.7)},crate=(P,x,z,s,y=0)=>{P.push(b(wood,s,s*.8,s,x,y+s*.4,z),b(0x8a6c46,s*1.03,.07,s*1.03,x,y+s*.8,z),b(0x4a3724,s*1.02,.09,.06,x,y+s*.4,z+s/2));if(!y)W(x,z,s,s)};
+const barrel=(P,x,z,col)=>{P.push(c(col,.72,.95,.72,x,.48,z,PI),c(dark,.75,.06,.75,x,.25,z,PI),c(dark,.75,.06,.75,x,.72,z,PI));W(x,z,.7,.7,1)},crate=(P,x,z,s,y=0)=>{P.push(b(wood,s,s*.8,s,x,y+s*.4,z),b(0x8a6c46,s*1.03,.07,s*1.03,x,y+s*.8,z),b(0x4a3724,s*1.02,.09,.06,x,y+s*.4,z+s/2));if(!y)W(x,z,s,s,s*.85)};
 {const P=[];for(const[x,z]of[[74,-138],[74,-139],[75,-138.5],[48,-141]])barrel(P,x,z,olive);for(const[x,z]of[[75,-150],[76.2,-150],[49,-131],[86,-127]])crate(P,x,z,1);crate(P,75.5,-150,.8,.8);
 P.push(c(metal,.14,7,.14,63,3.5,-146),b(0x9c2f28,1.7,1,.04,63.9,6.3,-146),b(0xd9d4c2,1.7,.22,.05,63.9,6.3,-146));W(63,-146,.3,.3);
 for(let x=38;x<=88;x+=2.5){for(const z of[-172,-121])if(z<-150||Math.abs(x-62)>13){P.push(b(wood,.14,1.6,.14,x,.8,z));for(const y of[.6,1,1.4])P.push(b(metal,2.5,.03,.03,x+1.25,y,z));W(x+1.25,z,2.5,.15)}}
@@ -1019,9 +1019,9 @@ window.impact=(o,a,n)=>{const d=n.clone().sub(a),len=d.length();d.normalize();ra
 for(const p of panes){if(p.dead)continue;if(p.box){if(p.c.distanceToSquared(n)>9)continue;const q=ray.intersectBox(p.box,V());if(q&&q.distanceTo(a)<=len){p.dead=1;p.kill();shatter(q,d)}}else{rc.set(a,d);rc.far=len;const q=rc.intersectObject(p.m)[0];if(q){p.dead=1;p.m.visible=false;shatter(q.point,d)}}}
 if(panes.some(p=>p.open&&p.open.containsPoint(n)))return false;
 const gy=H(n.x,n.z);if(n.y<gy){hole(V(n.x,gy,n.z),V(0,1,0));return true}
-for(const w of walls){if(n.x<w[0]-.35||n.x>w[2]+.35||n.z<w[1]-.35||n.z>w[3]+.35)continue;
+for(const q9 of window.THIN||[]){if(n.x<q9.min.x-.35||n.x>q9.max.x+.35||n.z<q9.min.z-.35||n.z>q9.max.z+.35)continue;const q=ray.intersectBox(q9,V());if(q&&q.distanceTo(a)<=len){hole(q,V(0,0,a.z<q.z?-1:1));return true}}for(const w of walls){if(w.fence)continue;if(n.x<w[0]-.35||n.x>w[2]+.35||n.z<w[1]-.35||n.z>w[3]+.35)continue;
 if(w[4]){const car=cars.find(g=>Math.abs(g.position.x-(w[0]+w[2])/2)<1&&Math.abs(g.position.z-(w[1]+w[3])/2)<1);if(!car)continue;rc.set(a,d);rc.far=len;const q=rc.intersectObjects(car.children.filter(m=>m.material!==gm),false)[0];if(q){hole(q.point,q.face.normal.clone().transformDirection(q.object.matrixWorld));return true}continue}
-const t=doors.some(k=>k.w===w)?.09:0,bx=new T.Box3(V(w[0],gy,w[1]+t),V(w[2],gy+3.4,w[3]-t)),q=ray.intersectBox(bx,V());if(!q||q.distanceTo(a)>len)continue;
+const t=doors.some(k=>k.w===w)?.09:0,bx=new T.Box3(V(w[0],gy,w[1]+t),V(w[2],gy+(w.h||3.4),w[3]-t)),q=ray.intersectBox(bx,V());if(!q||q.distanceTo(a)>len)continue;
 const e=[[Math.abs(q.x-bx.min.x),-1,0,0],[Math.abs(q.x-bx.max.x),1,0,0],[Math.abs(q.z-bx.min.z),0,0,-1],[Math.abs(q.z-bx.max.z),0,0,1],[Math.abs(q.y-bx.max.y),0,1,0]].sort((u,v)=>u[0]-v[0])[0];hole(q,V(e[1],e[2],e[3]));return true}
 for(const t of trees){const dx=n.x-t[0],dz=n.z-t[1];if(dx*dx+dz*dz<.07&&n.y<gy+5){const u=V(dx,0,dz).normalize();hole(V(t[0]+u.x*.25,n.y,t[1]+u.z*.25),u);return true}}return false};
 let t0=performance.now();const rr=ren.render;ren.render=(s,c)=>{const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;shards=shards.filter(h=>{h.t-=dt;const p=h.m.position,g=H(p.x,p.z)+.02;if(p.y>g){h.v.y-=9.8*dt;p.addScaledVector(h.v,dt);h.m.rotation.x+=h.s.x*dt;h.m.rotation.y+=h.s.y*dt;h.m.rotation.z+=h.s.z*dt}else{p.y=g;h.m.rotation.x=-PI/2;h.v.set(0,0,0)}return h.t>0||(sc.remove(h.m),false)});rr(s,c)};
@@ -1171,5 +1171,25 @@ let r=0,hold=0;const po=pose;pose=function(dt,t){po(dt,t);if(S.w||busy){r=1;wind
 const fight=anim.k=='fist'&&anim.t<anim.d||block||keys.KeyQ||aim;hold=fight?2.5:Math.max(0,hold-dt);const reach=Math.hypot(AN.L.x,AN.L.y,AN.L.z)>.03;
 r+=((hold>0||reach?1:0)-r)*Math.min(1,dt*10);window.GUARD=r;const q=1-r,v=Math.hypot(window.vx||0,window.vz||0),amp=window.AIR?0:Math.min(1,v/6),s=Math.sin(bob*1.5);
 for(const[h,side]of[[handR,1],[handL,-1]]){const f=s*side*amp;h.position.x+=side*.08*q;h.position.y+=(-.25+Math.max(0,f)*.21-Math.max(0,-f)*.03)*q;h.position.z-=f*.17*q;h.rotation.x+=f*.4*q;h.visible=true}}}
+</script>
+<script>
+{const V=(x,y,z)=>new T.Vector3(x,y,z),W9=0x6b4423,thin=[],list=[],placed=[];
+const box=(x,y,z,w,h,d)=>thin.push(new T.Box3(V(x-w/2,y-h/2,z-d/2),V(x+w/2,y+h/2,z+d/2)));
+/* remove the old yard fences (their rails were one long wall) */
+ex.forEach((b,i)=>{if(b[3]==12&&b[4]==.1||b[3]==.14&&b[4]==1&&b[5]==.14)hide(X,i)});
+for(let i=walls.length;i--;)if(Math.abs(walls[i][3]-walls[i][1]-.08)<.01&&walls[i][2]-walls[i][0]>11)walls.splice(i,1);
+/* rebuild them, leaving gaps wherever they would run into something */
+const near=(x,z,cx,cz,w,d)=>Math.abs(x-cx)<w/2&&Math.abs(z-cz)<d/2;
+const taken=(x,z,own)=>houses.some(h=>near(x,z,h[0],h[1],9.6,8.6))||[[25,25,10,16],[-10,75,18,12],[32,-100,16,13],[-24,4,8,11]].some(r=>near(x,z,...r))||wells.some(w=>near(x,z,w[0],w[1],3,3))||Math.abs(x-road(z))<4||towns.some(t=>Math.abs(z-t[1]-8)<1.6&&(x-t[0])*(x-road(t[1]+8))<=0)||placed.some(p=>p[2]!=own&&Math.hypot(p[0]-x,p[1]-z)<1.6);
+houses.slice(0,25).forEach(([hx,hz],n)=>{const z=hz-6,ok=[];for(let i=-6;i<=6;i+=1.5){const x=hx+i;ok.push(!taken(x,z,n)?x:null)}
+ok.forEach((x,i)=>{if(x===null)return;const next=ok[i+1],prev=ok[i-1],a=next!=null&&!taken(x+.75,z,n);if(!a&&!(prev!=null&&!taken(x-.75,z,n)))return;list.push([x,.5,z,.14,1,.14,W9]);box(x,.5,z,.14,1,.14);placed.push([x,z,n]);
+if(a){for(const y of[.4,.75]){list.push([x+.75,y,z,1.5,.1,.08,W9]);box(x+.75,y,z,1.5,.1,.08)}const w=[x,z-.06,x+1.5,z+.06];w.fence=1;walls.push(w);placed.push([x+.75,z,n])}})});batch(list);
+/* the camp wire fence: bullets only stop on posts and rails */
+for(const w of walls)if(Math.abs(w[3]-w[1]-.15)<.001&&Math.abs(w[2]-w[0]-2.5)<.001){w.fence=1;const cx=(w[0]+w[2])/2,cz=(w[1]+w[3])/2;box(w[0],.8,cz,.14,1.6,.14);for(const y of[.6,1,1.4])box(cx,y,cz,2.5,.03,.03)}
+/* give low objects their real height so shots can pass over them */
+const tops=new Map(),k=(x,z,w,d)=>[x,z,w,d].map(v=>Math.round(v*10)).join(),M4=new T.Matrix4();
+sc.children.forEach(m=>{if(!m.isInstancedMesh||m.geometry!==cube)return;for(let i=0;i<m.count;i++){m.getMatrixAt(i,M4);const e=M4.elements,sx=Math.hypot(e[0],e[1],e[2]),sy=Math.hypot(e[4],e[5],e[6]),sz=Math.hypot(e[8],e[9],e[10]);if(!sx)continue;const key=k(e[12],e[14],sx,sz);tops.set(key,Math.max(tops.get(key)||0,e[13]+sy/2-H(e[12],e[14])))}});
+for(const w of walls){if(w.fence||w[4])continue;const cx=(w[0]+w[2])/2,cz=(w[1]+w[3])/2,t=tops.get(k(cx,cz,w[2]-w[0],w[3]-w[1]));if(t&&t<3)w.h=t;if(wells.some(q=>Math.hypot(q[0]-cx,q[1]-cz)<.2))w.h=1}
+window.THIN=thin}
 </script>
 </body></html>
